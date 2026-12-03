@@ -1,0 +1,55 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Rust
+target/
+Cargo.lock
+
+# Go
+bin/
+vendor/
+*.exe
+*.test
+*.out
+
+# Kotlin / Gradle
+.gradle/
+build/
+**/build/
+.kotlin/
+local.properties
+*.iml
+
+# Android
+.cxx/
+.externalNativeBuild/
+captures/
+*.apk
+*.aab
+
+# iOS / Xcode
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+Pods/
+
+# Logs
+*.log
