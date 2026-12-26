@@ -68,10 +68,10 @@ synced/
 │   └── go.mod
 ├── proto/
 │   ├── device/v1/            # daemon <-> phone
-│   └── local/v1/             # app or CLI <-> daemon
 ├── docs/
 │   ├── architecture/
 │   └── protocol/
+│       └── local-api.yaml    # app or CLI <-> daemon (OpenAPI)
 ├── .gitignore
 └── README.md
 ```
@@ -113,4 +113,4 @@ Early development. Architecture and core networking are being established.
 
 ## License
 
-To be decided.o be decided.
+To be decided.o be decided.t
