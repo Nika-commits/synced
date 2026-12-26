@@ -63,7 +63,7 @@ synced/
 │   │   ├── session/          # sessions and message routing
 │   │   ├── trust/            # pairing and permissions
 │   │   ├── features/         # files, clipboard, media, etc.
-│   │   ├── platform/         # Linux and Windows adapters
+│   │   ├── platform/         # OS adapters (*_linux.go, *_windows.go) 
 │   │   └── gen/              # generated Protobuf code
 │   └── go.mod
 ├── proto/
@@ -82,7 +82,8 @@ synced/
 2. Links, clipboard and device status
 3. Notifications and media controls
 4. Remote commands
-5. Windows, BLE and Wi-Fi Direct
+5. Windows Support
+5. BLE and Wi-Fi Direct
 
 ## Development
 
@@ -92,6 +93,11 @@ synced/
 cd networking
 go mod download
 go run ./cmd/synced
+```
+To build for Windows from Linux (once Windows support is added):
+
+```bash
+GOOS=windows GOARCH=amd64 go build ./cmd/synced
 ```
 
 ### Desktop
