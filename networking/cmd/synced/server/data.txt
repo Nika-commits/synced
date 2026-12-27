@@ -1,0 +1,18 @@
+Hello, TCP Server!
+
+This is a test message sent from a client to verify data transmission.
+
+User: Pranish
+ID: 10245
+Status: Active
+Age: 22
+Message: Testing TCP socket communication in Go.
+
+Special Characters: !@#$%^&*()_+-=[]{}|;:',.<>?/
+Unicode: Hello नमस्ते 你好 🚀
+
+Line 1: TCP establishes a reliable connection.
+Line 2: Data is transmitted as a stream of bytes.
+Line 3: The receiver reads data from the connection.
+
+END OF TEST MESSAGE
