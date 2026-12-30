@@ -1,7 +1,7 @@
 .PHONY: build run test
 
 build:
-	go build -o bin/app
+	go build -o bin/app ./cmd/synced
 
 run: build
 	./bin/app
