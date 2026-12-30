@@ -15,7 +15,7 @@ fun HomeScreen(){
         LazyColumn(
             modifier = Modifier.padding(innerPadding)
         ) {
-            
+
         }
     }
 }
