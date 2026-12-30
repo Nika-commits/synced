@@ -1,4 +1,4 @@
-package com.example.synced.ui.theme
+package com.example.synced.core.theme
 
 import androidx.compose.ui.graphics.Color
 
