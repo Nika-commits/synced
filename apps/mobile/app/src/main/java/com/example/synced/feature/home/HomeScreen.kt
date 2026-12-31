@@ -12,9 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.synced.feature.home.components.BluetoothNotEnabled
+import com.example.synced.feature.home.components.BluetoothNotEnabledCard
+import com.example.synced.feature.home.components.BluetoothEnabledCard
 import com.example.synced.feature.home.components.HomeTopBar
-import com.example.synced.feature.settings.components.BluetoothStateCard
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -42,11 +42,11 @@ fun HomeScreen(
                 HomeUiState.Loading -> {}
 
                 HomeUiState.BluetoothDisabled -> {
-                    item { BluetoothNotEnabled { } }
+                    item { BluetoothNotEnabledCard { } }
                 }
 
                 is HomeUiState.BluetoothEnabled -> {
-                    item { BluetoothStateCard(state.connection) }
+                    item { BluetoothEnabledCard(state.connection) }
                 }
 
             }

@@ -1,6 +1,5 @@
 package com.example.synced.feature.home
 
-import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.synced.core.network.BleScanner
@@ -11,16 +10,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 class HomeViewModel(
-    private var application: Application,
-    private var bleScanner: BleScanner,
-    private var bluetoothRepository: BluetoothRepository
+    bleScanner: BleScanner,
+    bluetoothRepository: BluetoothRepository
 ) : ViewModel() {
-    val isScanningForDevices = bleScanner.isScanning
-
     val uiState: StateFlow<HomeUiState> =
         combine(
             bluetoothRepository.isEnabled,
-            isScanningForDevices,
+            bleScanner.isScanning,
             bleScanner.devices,
         ) { isOn, scanning, devices ->
             if (!isOn) {
@@ -36,6 +32,4 @@ class HomeViewModel(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = HomeUiState.Loading
         )
-
-
 }

@@ -32,13 +32,15 @@ import com.example.synced.core.theme.SyncedTheme
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun BluetoothNotEnabled(
+fun BluetoothNotEnabledCard(
     modifier: Modifier = Modifier, onEnableBluetoothClick: () -> Unit = {}
 ) {
     Card(
+        shape = MaterialTheme.shapes.extraLargeIncreased,
         modifier = modifier
             .fillMaxWidth()
-            .padding(24.dp), colors = CardDefaults.cardColors(
+            .padding(24.dp),
+        colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface
         )
@@ -46,7 +48,7 @@ fun BluetoothNotEnabled(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
@@ -98,10 +100,10 @@ fun BluetoothNotEnabled(
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun BluetoothNotEnabledPreview() {
+fun BluetoothNotEnabledCardPreview() {
     SyncedTheme {
         Surface {
-            BluetoothNotEnabled()
+            BluetoothNotEnabledCard()
 
         }
     }
