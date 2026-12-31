@@ -58,4 +58,8 @@ dependencies {
 //    Navigation 3
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+
+//    Koin
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
 }

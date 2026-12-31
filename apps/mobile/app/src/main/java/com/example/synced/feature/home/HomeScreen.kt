@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
-fun HomeScreen(){
+fun HomeScreen() {
     Scaffold(
 
     ) { innerPadding ->
@@ -22,6 +22,6 @@ fun HomeScreen(){
 
 @Preview(showBackground = true)
 @Composable
-fun HomeScreenPreview(){
+fun HomeScreenPreview() {
     HomeScreen()
 }
