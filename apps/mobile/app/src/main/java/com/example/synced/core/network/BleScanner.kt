@@ -57,10 +57,11 @@ class BleScanner(context: Context) {
         _isScanning.value = false
     }
 
-    val leScanCallback: ScanCallback = object : ScanCallback() {
+    private val leScanCallback: ScanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             super.onScanResult(callbackType, result)
-            _devices.value += result
+            _devices.value += _devices.value
+                .filterNot { it.device.address == result.device.address } + result
         }
     }
 }

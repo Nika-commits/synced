@@ -1,8 +1,6 @@
 package com.example.synced.feature.home
 
 import android.app.Application
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.synced.core.network.BleScanner
@@ -17,24 +15,27 @@ class HomeViewModel(
     private var bleScanner: BleScanner,
     private var bluetoothRepository: BluetoothRepository
 ) : ViewModel() {
-    @RequiresApi(Build.VERSION_CODES.S)
-    val devices = bleScanner.devices
-
-    @RequiresApi(Build.VERSION_CODES.S)
     val isScanningForDevices = bleScanner.isScanning
 
-    @RequiresApi(Build.VERSION_CODES.S)
     val uiState: StateFlow<HomeUiState> =
-        combine(bluetoothRepository.isEnabled, isScanningForDevices) { isOn, scanning ->
-            when {
-                !isOn -> HomeUiState.BluetoothDisabled
-                scanning -> HomeUiState.Scanning
-                else -> HomeUiState.Ready
+        combine(
+            bluetoothRepository.isEnabled,
+            isScanningForDevices,
+            bleScanner.devices,
+        ) { isOn, scanning, devices ->
+            if (!isOn) {
+                HomeUiState.BluetoothDisabled
+            } else {
+                HomeUiState.BluetoothEnabled(
+                    connection = if (scanning) ConnectionState.Scanning else ConnectionState.Idle,
+                    devices = devices
+                )
             }
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = HomeUiState.Loading
         )
+
 
 }

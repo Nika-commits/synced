@@ -14,10 +14,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.synced.feature.home.components.BluetoothNotEnabled
 import com.example.synced.feature.home.components.HomeTopBar
-import com.example.synced.feature.home.components.homeScreenFeatureList
+import com.example.synced.feature.settings.components.BluetoothStateCard
 import org.koin.compose.viewmodel.koinViewModel
 
-@RequiresApi(Build.VERSION_CODES.S)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel()
@@ -39,18 +38,17 @@ fun HomeScreen(
                 .fillMaxWidth(),
             contentPadding = innerPadding,
         ) {
-            when (uiState) {
+            when (val state = uiState) {
                 HomeUiState.Loading -> {}
 
                 HomeUiState.BluetoothDisabled -> {
                     item { BluetoothNotEnabled { } }
                 }
 
-                HomeUiState.Ready -> {
-                    homeScreenFeatureList()
+                is HomeUiState.BluetoothEnabled -> {
+                    item { BluetoothStateCard(state.connection) }
                 }
 
-                HomeUiState.Scanning -> {}
             }
         }
     }
