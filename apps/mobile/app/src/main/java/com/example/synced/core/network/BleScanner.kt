@@ -35,6 +35,9 @@ class BleScanner(context: Context) {
             }, SCAN_PERIOD)
             isScanning = true
             bluetoothLeScanner?.startScan(leScanCallback)
+        } else {
+            isScanning = false
+            bluetoothLeScanner?.stopScan(leScanCallback)
         }
     }
 
