@@ -1,7 +1,8 @@
 package com.example.synced
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import com.example.synced.core.components.navigation.NavigationScreen
 import com.example.synced.feature.home.HomeScreen
 import com.example.synced.feature.settings.SettingsScreen
 
+@RequiresApi(Build.VERSION_CODES.S)
 @Composable
 fun App() {
     val backStack = rememberSaveable { mutableStateListOf<NavigationScreen>(NavigationScreen.HomeScreen) }
@@ -31,7 +33,6 @@ fun App() {
         },
     ) { innerPadding ->
         NavDisplay(
-            modifier = Modifier.padding(innerPadding),
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
             entryProvider = entryProvider {

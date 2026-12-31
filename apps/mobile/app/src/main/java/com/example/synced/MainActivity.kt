@@ -7,23 +7,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.synced.core.components.navigation.BottomNavigationBar
 import com.example.synced.core.theme.SyncedTheme
 
 class MainActivity : ComponentActivity() {
-    val manager: WifiP2pManager? by lazy(LazyThreadSafetyMode.NONE){
-            getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager?
-        }
+    val manager: WifiP2pManager? by lazy(LazyThreadSafetyMode.NONE) {
+        getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager?
+    }
 
-    var channel: WifiP2pManager.Channel ?= null
+    var channel: WifiP2pManager.Channel? = null
     var reciever: BroadcastReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +36,6 @@ class MainActivity : ComponentActivity() {
     }
 
 }
-
 
 
 @Preview(showBackground = true)

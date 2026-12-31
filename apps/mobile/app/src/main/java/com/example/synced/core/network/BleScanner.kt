@@ -1,6 +1,6 @@
 package com.example.synced.core.network
 
-import android.Manifest
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.RequiresApi
-import androidx.annotation.RequiresPermission
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -19,24 +18,26 @@ const val SCAN_PERIOD: Long = 1000 * 60
 class BleScanner(context: Context) {
     private val _devices = MutableStateFlow<List<ScanResult>>(emptyList())
     val devices = _devices.asStateFlow()
+    private val _isScanning = MutableStateFlow(false)
+    val isScanning = _isScanning.asStateFlow()
     private val bluetoothAdapter = context
         .getSystemService(BluetoothManager::class.java)
         .adapter
-    private val bluetoothLeScanner = bluetoothAdapter.bluetoothLeScanner
-    private var isScanning = false
+    private val bluetoothLeScanner get() = bluetoothAdapter.bluetoothLeScanner
     private val handler = Handler(Looper.getMainLooper())
 
-    @RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+
+    @SuppressLint("MissingPermission")
     private fun scanLeDevices() {
-        if (!isScanning) {
+        if (!_isScanning.value) {
             handler.postDelayed({
-                isScanning = false
+                _isScanning.value = false
                 bluetoothLeScanner?.stopScan(leScanCallback)
             }, SCAN_PERIOD)
-            isScanning = true
+            _isScanning.value = true
             bluetoothLeScanner?.startScan(leScanCallback)
         } else {
-            isScanning = false
+            _isScanning.value = false
             bluetoothLeScanner?.stopScan(leScanCallback)
         }
     }
