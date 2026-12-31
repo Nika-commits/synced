@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -54,11 +53,13 @@ fun BluetoothEnabledCard(
 
     ElevatedCard(
         shape = MaterialTheme.shapes.extraLargeIncreased,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
         colors = CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
-        ) {
+    ) {
         Column(
             modifier = Modifier
                 .padding(16.dp)
@@ -121,7 +122,7 @@ private fun StatusBadge(
                 modifier = Modifier
                     .size(64.dp),
                 contentAlignment = Alignment.Center
-            ){
+            ) {
                 ContainedLoadingIndicator(Modifier.size(56.dp))
                 Icon(
                     painter = painterResource(R.drawable.bluetooth_searching_24px),
