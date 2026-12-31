@@ -5,16 +5,13 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.content.Context
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import androidx.annotation.RequiresApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-const val SCAN_PERIOD: Long = 1000 * 60
+const val SCAN_PERIOD: Long = 1000 * 10
 
-@RequiresApi(Build.VERSION_CODES.S)
 class BleScanner(context: Context) {
     private val _devices = MutableStateFlow<List<ScanResult>>(emptyList())
     val devices = _devices.asStateFlow()
@@ -26,20 +23,38 @@ class BleScanner(context: Context) {
     private val bluetoothLeScanner get() = bluetoothAdapter.bluetoothLeScanner
     private val handler = Handler(Looper.getMainLooper())
 
+    private val stopRunnable = Runnable { stopScan() }
+
+//    @SuppressLint("MissingPermission")
+//    private fun scanLeDevices() {
+//        if (!_isScanning.value) {
+//            handler.postDelayed({
+//                _isScanning.value = false
+//                bluetoothLeScanner?.stopScan(leScanCallback)
+//            }, SCAN_PERIOD)
+//            _isScanning.value = true
+//            bluetoothLeScanner?.startScan(leScanCallback)
+//        } else {
+//            _isScanning.value = false
+//            bluetoothLeScanner?.stopScan(leScanCallback)
+//        }
+//    }
 
     @SuppressLint("MissingPermission")
-    private fun scanLeDevices() {
-        if (!_isScanning.value) {
-            handler.postDelayed({
-                _isScanning.value = false
-                bluetoothLeScanner?.stopScan(leScanCallback)
-            }, SCAN_PERIOD)
-            _isScanning.value = true
-            bluetoothLeScanner?.startScan(leScanCallback)
-        } else {
-            _isScanning.value = false
-            bluetoothLeScanner?.stopScan(leScanCallback)
-        }
+    fun startScan() {
+        val scanner = bluetoothLeScanner ?: return
+        if (_isScanning.value) return
+
+        _isScanning.value = true
+        handler.postDelayed(stopRunnable, SCAN_PERIOD)
+        scanner.startScan(leScanCallback)
+    }
+
+    @SuppressLint("MissingPermission")
+    fun stopScan() {
+        handler.removeCallbacks(stopRunnable)
+        bluetoothLeScanner?.stopScan(leScanCallback)
+        _isScanning.value = false
     }
 
     val leScanCallback: ScanCallback = object : ScanCallback() {

@@ -3,7 +3,7 @@ package com.example.synced.feature.home.components
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -17,12 +17,12 @@ fun HomeTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     onMoreClick: () -> Unit
 ) {
-    MediumTopAppBar(
+    MediumFlexibleTopAppBar(
         scrollBehavior = scrollBehavior,
         title = {
             Text(
                 text = "Home",
-                style = MaterialTheme.typography.headlineSmallEmphasized
+                style = MaterialTheme.typography.titleLargeEmphasized
             )
         },
         actions = {

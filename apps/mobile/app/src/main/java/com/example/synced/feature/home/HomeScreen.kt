@@ -2,6 +2,7 @@ package com.example.synced.feature.home
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
@@ -34,8 +35,9 @@ fun HomeScreen(
         }
     ) { innerPadding ->
         LazyColumn(
-            contentPadding = innerPadding,
             modifier = Modifier
+                .fillMaxWidth(),
+            contentPadding = innerPadding,
         ) {
             when (uiState) {
                 HomeUiState.Loading -> {}
