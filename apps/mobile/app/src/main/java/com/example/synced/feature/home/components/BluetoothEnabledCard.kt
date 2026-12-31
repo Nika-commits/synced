@@ -2,25 +2,30 @@ package com.example.synced.feature.home.components
 
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -32,12 +37,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.synced.R
+import com.example.synced.core.theme.SyncedTheme
 import com.example.synced.feature.home.ConnectionState
 
 @Composable
 fun BluetoothEnabledCard(
-    state: ConnectionState,
-    modifier: Modifier = Modifier
+    state: ConnectionState, modifier: Modifier = Modifier
 ) {
     val title = when (state) {
         is ConnectionState.Connected -> "Connected"
@@ -52,6 +57,9 @@ fun BluetoothEnabledCard(
     }
 
     ElevatedCard(
+        elevation = CardDefaults.elevatedCardElevation(
+            defaultElevation = 12.dp, disabledElevation = 0.dp, pressedElevation = 24.dp
+        ),
         shape = MaterialTheme.shapes.extraLargeIncreased,
         modifier = modifier
             .fillMaxWidth()
@@ -62,8 +70,9 @@ fun BluetoothEnabledCard(
     ) {
         Column(
             modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
+                .padding(24.dp)
+                .fillMaxWidth()
+                .animateContentSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -72,14 +81,17 @@ fun BluetoothEnabledCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                StatusBadge(state)
+                AnimatedContent(
+                    targetState = state, label = "Badge"
+                ) { target ->
+                    StatusBadge(target)
+                }
 
                 Column(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLargeEmphasized
+                        text = title, style = MaterialTheme.typography.titleLargeEmphasized
                     )
                     Text(
                         text = subtitle,
@@ -89,7 +101,17 @@ fun BluetoothEnabledCard(
                 }
             }
 
-            ActionButton(state)
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            ActionButton(
+                state = state, onClick = {})
 
         }
     }
@@ -119,15 +141,14 @@ private fun StatusBadge(
 
         ConnectionState.Scanning -> {
             Box(
-                modifier = Modifier
-                    .size(64.dp),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center
             ) {
-                ContainedLoadingIndicator(Modifier.size(56.dp))
+                ContainedLoadingIndicator(Modifier.fillMaxSize())
                 Icon(
+                    modifier = Modifier.size(24.dp),
                     painter = painterResource(R.drawable.bluetooth_searching_24px),
                     contentDescription = null,
-                    tint = colors.onPrimary
+                    tint = colors.primaryContainer
                 )
             }
         }
@@ -143,13 +164,13 @@ private fun ShapedIcon(
 ) {
     Box(
         modifier = Modifier
-            .size(56.dp)
+            .size(64.dp)
             .clip(shape)
-            .background(container),
-        contentAlignment = Alignment.Center
+            .background(container), contentAlignment = Alignment.Center
     ) {
         Icon(
-            painterResource(icon),
+            modifier = Modifier.size(28.dp),
+            painter = painterResource(icon),
             contentDescription = null,
             tint = content
         )
@@ -158,52 +179,24 @@ private fun ShapedIcon(
 
 @Composable
 private fun ActionButton(
-    state: ConnectionState
+    state: ConnectionState, onClick: () -> Unit
 ) {
     val buttonText = when (state) {
         is ConnectionState.Connected -> "Disconnect"
         ConnectionState.Idle -> "Scan for devices"
         ConnectionState.Scanning -> "Stop scanning"
     }
+    val shapes = ButtonDefaults.shapes()
+    val buttonModifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = ButtonDefaults.MediumContainerHeight)
 
-    val color = MaterialTheme.colorScheme
+    when (state) {
+        is ConnectionState.Connected -> Button(onClick, shapes, buttonModifier) { Text(buttonText) }
 
-    val buttonColor = when (state) {
-        is ConnectionState.Connected -> ButtonColors(
-            containerColor = color.error,
-            contentColor = color.onError,
-            disabledContainerColor = color.errorContainer,
-            disabledContentColor = color.onErrorContainer
-        )
+        ConnectionState.Idle -> FilledTonalButton(onClick, shapes, buttonModifier) { Text(buttonText) }
 
-        ConnectionState.Idle -> ButtonColors(
-            containerColor = color.secondary,
-            contentColor = color.onSecondary,
-            disabledContainerColor = color.errorContainer,
-            disabledContentColor = color.onErrorContainer
-
-        )
-
-        ConnectionState.Scanning -> ButtonColors(
-            containerColor = color.primary,
-            contentColor = color.onPrimary,
-            disabledContainerColor = color.errorContainer,
-            disabledContentColor = color.onErrorContainer
-
-        )
-    }
-
-    FilledTonalButton(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = ButtonDefaults.MediumContainerHeight),
-        onClick = {},
-        colors = buttonColor,
-        shapes = ButtonDefaults.shapes(),
-    ) {
-        Text(
-            text = buttonText
-        )
+        ConnectionState.Scanning -> OutlinedButton(onClick, shapes, buttonModifier) { Text(buttonText) }
     }
 }
 
@@ -213,7 +206,11 @@ private fun ActionButton(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun BluetoothModulePreview() {
+
+    SyncedTheme{
+
     BluetoothEnabledCard(
-        state = ConnectionState.Connected("Pixel 8"),
+        state = ConnectionState.Scanning,
     )
+    }
 }
