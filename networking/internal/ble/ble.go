@@ -13,7 +13,7 @@ import (
 
 var adapter = bluetooth.DefaultAdapter
 
-func ScanForBluetoothDevices() (err error) {
+func StartBluetoothAdvertising() (err error) {
 	if err := adapter.Enable(); err != nil {
 		return err
 	}

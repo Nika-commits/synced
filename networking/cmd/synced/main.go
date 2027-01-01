@@ -10,8 +10,8 @@ import (
 func main() {
 	fmt.Println("Welcome to synced")
 
-	err := ble.ScanForBluetoothDevices()
+	err := ble.StartBluetoothAdvertising()
 	if err != nil {
-		log.Panicf("%v", err)
+		log.Fatalf("Bluetooth advertising failed: %v", err)
 	}
 }
