@@ -260,7 +260,7 @@ private fun DeviceRow(
     SegmentedListItem(
         modifier = modifier,
         onClick = onDeviceClick,
-        overlineContent = { Text(text = device.device.name) },
+        overlineContent = { Text(text = device.scanRecord?.deviceName ?: device.device.name ?: "Unknown") },
         colors = ListItemDefaults.colors(),
         shapes = ListItemDefaults.segmentedShapes(
             index = index, count = count
@@ -295,7 +295,7 @@ private fun DeviceRow(
         },
     ) {
         Text(
-            text = device.scanRecord?.deviceName ?: device.device.name,
+            text = device.scanRecord?.deviceName ?: device.device.name ?: "Unknown",
             style = MaterialTheme.typography.titleMediumEmphasized
         )
     }

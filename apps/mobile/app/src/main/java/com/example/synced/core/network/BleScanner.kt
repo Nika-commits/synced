@@ -11,8 +11,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-const val BLE_SCAN_PERIOD: Long = 1000 * 10
+const val BLE_SCAN_PERIOD: Long = 1000 * 30
 
+@SuppressLint("MissingPermission")
 class BleScanner(context: Context) {
     private val _devices = MutableStateFlow<Map<String, ScanResult>>(emptyMap())
     val devices = _devices.asStateFlow()
@@ -24,7 +25,6 @@ class BleScanner(context: Context) {
 
     private val stopRunnable = Runnable { stopScan() }
 
-    @SuppressLint("MissingPermission")
     fun startScan() {
         val scanner = bluetoothLeScanner ?: return
         if (_isScanning.value) return
@@ -34,7 +34,6 @@ class BleScanner(context: Context) {
         scanner.startScan(leScanCallback)
     }
 
-    @SuppressLint("MissingPermission")
     fun stopScan() {
         handler.removeCallbacks(stopRunnable)
         bluetoothLeScanner?.stopScan(leScanCallback)
@@ -44,7 +43,10 @@ class BleScanner(context: Context) {
     private val leScanCallback: ScanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             super.onScanResult(callbackType, result)
-            _devices.update { it + (result.device.address to result) }
+            val deviceAddress = result.device.address
+            val deviceName = result.scanRecord?.deviceName ?: result.device.name
+            if (deviceName.isNullOrBlank()) return
+            _devices.update { it + (deviceAddress to result) }
         }
     }
 }

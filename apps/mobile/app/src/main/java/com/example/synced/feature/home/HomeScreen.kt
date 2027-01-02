@@ -1,7 +1,9 @@
 package com.example.synced.feature.home
 
+import android.Manifest
 import android.os.Build
-import androidx.annotation.RequiresApi
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Scaffold
@@ -21,6 +23,19 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel()
 ) {
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants.values.all { it }) viewModel.startBleScan()
+    }
+
+    val blePermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+    } else {
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     Scaffold(
@@ -40,14 +55,21 @@ fun HomeScreen(
                 }
 
                 is HomeUiState.BluetoothEnabled -> {
-                    item { BluetoothEnabledCard(state) }
+                    item {
+                        BluetoothEnabledCard(state) {
+                            when (it) {
+                                is ConnectionState.Connected -> TODO()
+                                ConnectionState.Idle -> permissionLauncher.launch(blePermissions)
+                                ConnectionState.Scanning -> viewModel.stopBleScan()
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.S)
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
