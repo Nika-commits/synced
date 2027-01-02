@@ -22,13 +22,14 @@ import com.example.synced.R
 import java.util.concurrent.Executor
 
 class BleConnector : Service() {
+    private var bluetoothGatt: BluetoothGatt? = null
+
     companion object {
         const val EXTRA_DEVICE_ADDRESS = "extra_device_address"
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private var bluetoothGatt: BluetoothGatt? = null
 
     @SuppressLint("MissingPermission")
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
