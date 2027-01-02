@@ -78,6 +78,7 @@ fun HomeScreen(
                                 is ConnectionState.Connected -> viewModel.disconnect()
                                 ConnectionState.Idle -> permissionLauncher.launch(blePermissions)
                                 ConnectionState.Scanning -> viewModel.stopBleScan()
+                                is ConnectionState.Pairing -> viewModel.disconnect()
                             }
                         }
                     }

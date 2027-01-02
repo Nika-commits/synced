@@ -14,6 +14,11 @@ sealed interface HomeUiState {
 sealed interface ConnectionState {
     data object Idle : ConnectionState
     data object Scanning : ConnectionState
+    data class Pairing(
+        val deviceName: String,
+        val macAddress: String
+    ) : ConnectionState
+
     data class Connected(
         val device: ConnectedBleDevice
     ) : ConnectionState

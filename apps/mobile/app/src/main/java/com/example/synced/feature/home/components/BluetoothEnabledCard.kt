@@ -42,6 +42,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -72,12 +73,14 @@ fun BluetoothEnabledCard(
         is ConnectionState.Connected -> "Connected"
         ConnectionState.Idle -> "Connect to a Device"
         ConnectionState.Scanning -> "Scanning for Device"
+        is ConnectionState.Pairing -> "Pairing wth ${state.connection.deviceName}"
     }
 
     val subtitle = when (state.connection) {
         is ConnectionState.Connected -> "Synced services working"
         ConnectionState.Idle -> "No devices connected"
         ConnectionState.Scanning -> "Looking for nearby compatible device"
+        is ConnectionState.Pairing -> "Pairing with ${state.connection.deviceName}"
     }
 
     ElevatedCard(
@@ -124,7 +127,10 @@ fun BluetoothEnabledCard(
 
             when (state.connection) {
                 is ConnectionState.Connected -> {
-                    ConnectedDevice()
+                    ConnectedDevice(
+                        name = state.connection.device.deviceName,
+                        macAddress = state.connection.device.macAddress
+                    )
                 }
 
                 ConnectionState.Idle -> {
@@ -135,6 +141,10 @@ fun BluetoothEnabledCard(
                     ScanningDeviceList(devices = state.devices) {
                         onConnectBleDevice(it)
                     }
+                }
+
+                is ConnectionState.Pairing -> {
+
                 }
             }
 
@@ -182,7 +192,7 @@ private fun StatusBadge(
             container = colors.primaryContainer,
             content = colors.onPrimaryContainer
         )
-
+        is ConnectionState.Pairing,
         ConnectionState.Idle -> ShapedIcon(
             shape = MaterialShapes.Cookie9Sided.toShape(),
             icon = R.drawable.bluetooth_24px,
@@ -302,7 +312,41 @@ private fun DeviceRow(
 }
 
 @Composable
-private fun ConnectedDevice() {
+private fun ConnectedDevice(
+    modifier: Modifier = Modifier,
+    name: String,
+    macAddress: String
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = colors.primaryContainer
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp)
+            ) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.headlineMediumEmphasized
+                )
+                Text(
+                    text = macAddress,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
+            Column(
+
+            ) { }
+        }
+    }
 
 }
 
@@ -327,6 +371,7 @@ private fun ActionButton(
         is ConnectionState.Connected -> "Disconnect"
         ConnectionState.Idle -> "Scan for devices"
         ConnectionState.Scanning -> "Stop scanning"
+        is ConnectionState.Pairing -> "Stop Pairing"
     }
     val shapes = ButtonDefaults.shapes()
     val buttonModifier = Modifier
@@ -339,6 +384,7 @@ private fun ActionButton(
         ConnectionState.Idle -> FilledTonalButton(onClick, shapes, buttonModifier) { Text(buttonText) }
 
         ConnectionState.Scanning -> OutlinedButton(onClick, shapes, buttonModifier) { Text(buttonText) }
+        is ConnectionState.Pairing -> FilledTonalButton(onClick, shapes, buttonModifier) { Text(buttonText) }
     }
 }
 
@@ -352,9 +398,9 @@ fun BluetoothModulePreview() {
     SyncedTheme {
         BluetoothEnabledCard(
             state = HomeUiState.BluetoothEnabled(
-            connection = ConnectionState.Connected(
-                ConnectedBleDevice("Test", "02:4A:8F:1C:93:D4")
-            ), devices = emptyList()
-        ), onConnectBleDevice = {}, onClick = {})
+                connection = ConnectionState.Connected(
+                    ConnectedBleDevice("Pixel 8", "02:4A:8F:1C:93:D4")
+                ), devices = emptyList()
+            ), onConnectBleDevice = {}, onClick = {})
     }
 }

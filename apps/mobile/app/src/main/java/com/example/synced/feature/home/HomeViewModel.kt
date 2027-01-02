@@ -11,6 +11,7 @@ import com.example.synced.core.network.BleScanner
 import com.example.synced.core.repositories.BluetoothRepository
 import com.example.synced.core.repositories.BondEvent
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -26,6 +27,7 @@ class HomeViewModel(
     bluetoothRepository: BluetoothRepository,
 ) : ViewModel() {
     private val appContext = context.applicationContext
+    private val _pairingDevice = MutableStateFlow<BluetoothDevice?>(null)
     private val _bondEvents = MutableSharedFlow<BondEvent>(extraBufferCapacity = 1)
     val bondEvents = _bondEvents.asSharedFlow()
 
@@ -34,6 +36,7 @@ class HomeViewModel(
             bluetoothRepository.bondEvents.collect { event ->
                 when (event) {
                     is BondEvent.Bonded -> {
+                        _pairingDevice.value = null
                         bluetoothRepository.savePairedDevice(
                             macAddress = event.device.address, name = event.device.name ?: "Unknown"
                         )
@@ -42,6 +45,7 @@ class HomeViewModel(
                     }
 
                     is BondEvent.Failed -> {
+                        _pairingDevice.value = null
                         _bondEvents.emit(BondEvent.Failed(event.address))
                     }
                 }
@@ -54,8 +58,9 @@ class HomeViewModel(
         bluetoothRepository.isEnabled,
         bleScanner.isScanning,
         bleScanner.devices.map { it.values.toList() },
-        BleConnector.connectedDevice
-    ) { isOn, scanning, devices, connectedDevice ->
+        BleConnector.connectedDevice,
+        _pairingDevice
+    ) { isOn, scanning, devices, connectedDevice, pairingDevice ->
         if (!isOn) {
             HomeUiState.BluetoothDisabled
         } else {
@@ -64,6 +69,11 @@ class HomeViewModel(
                     device = ConnectedBleDevice(
                         deviceName = connectedDevice.name, macAddress = connectedDevice.address
                     )
+                )
+
+                pairingDevice != null -> ConnectionState.Pairing(
+                    deviceName = pairingDevice.name,
+                    macAddress = pairingDevice.address
                 )
 
                 scanning -> ConnectionState.Scanning
@@ -89,7 +99,7 @@ class HomeViewModel(
         bleScanner.stopScan()
         when (device.bondState) {
             BluetoothDevice.BOND_BONDED -> connect(device.address)
-
+            BluetoothDevice.BOND_BONDING -> _pairingDevice.value = device
             BluetoothDevice.BOND_NONE -> {
                 if (!device.createBond()) {
                     _bondEvents.tryEmit(BondEvent.Failed(device.address))
