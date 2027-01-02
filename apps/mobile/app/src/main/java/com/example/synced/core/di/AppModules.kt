@@ -18,6 +18,8 @@ val appModules = module {
     // Repositories
     singleOf(::BluetoothRepository)
 
+    // Services
+
     // View Models
     viewModelOf(::HomeViewModel)
     viewModelOf(::SettingsViewModel)

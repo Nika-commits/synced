@@ -72,7 +72,7 @@ fun HomeScreen(
                     item {
                         BluetoothEnabledCard(
                             state = state,
-                            onConnectBleDevice = { viewModel.connect(it.device.address) },
+                            onConnectBleDevice = { viewModel.pairDevice(it.device) },
                         ) {
                             when (it) {
                                 is ConnectionState.Connected -> viewModel.disconnect()

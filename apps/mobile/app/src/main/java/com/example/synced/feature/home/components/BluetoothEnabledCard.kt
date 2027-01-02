@@ -104,11 +104,9 @@ fun BluetoothEnabledCard(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 AnimatedContent(
-                    targetState = state, label = "Badge", transitionSpec = {
+                    targetState = state.connection, label = "Badge", transitionSpec = {
                         scaleIn() + fadeIn() togetherWith scaleOut() + fadeOut()
-                    }) { target ->
-                    StatusBadge(target.connection)
-                }
+                    }) { target -> StatusBadge(target) }
 
                 Column(
                     modifier = Modifier.weight(1f)
@@ -145,11 +143,9 @@ fun BluetoothEnabledCard(
             )
 
             ActionButton(
-                state = state.connection,
-                onClick = {
+                state = state.connection, onClick = {
                     onClick(state.connection)
-                }
-            )
+                })
 
         }
     }
@@ -161,17 +157,14 @@ fun ScanProgress() {
 
     LaunchedEffect(Unit) {
         progress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(
-                durationMillis = BLE_SCAN_PERIOD.toInt(),
-                easing = LinearEasing
+            targetValue = 1f, animationSpec = tween(
+                durationMillis = BLE_SCAN_PERIOD.toInt(), easing = LinearEasing
             )
         )
     }
 
     LinearWavyProgressIndicator(
-        progress = { progress.value },
-        modifier = Modifier.fillMaxWidth()
+        progress = { progress.value }, modifier = Modifier.fillMaxWidth()
     )
 }
 
@@ -317,17 +310,13 @@ private fun ConnectedDevice() {
 @SuppressLint("MissingPermission")
 @DrawableRes
 private fun getDeviceIcon(result: ScanResult): Int {
-    val btnClass = result.device.bluetoothClass
-    when (btnClass?.deviceClass) {
-
-        BluetoothClass.Device.Major.PHONE -> return R.drawable.mobile_24px
-        BluetoothClass.Device.Major.AUDIO_VIDEO -> return R.drawable.directions_car_24px
-        BluetoothClass.Device.Major.AUDIO_VIDEO -> R.drawable.headphones_24px
-        BluetoothClass.Device.Major.COMPUTER -> return R.drawable.laptop_chromebook_24px
-        BluetoothClass.Device.COMPUTER_DESKTOP -> return R.drawable.laptop_chromebook_24px
-        else -> return R.drawable.bluetooth_24px
+    val btnClass = result.device.bluetoothClass ?: return R.drawable.bluetooth_24px
+    return when (btnClass.majorDeviceClass) {
+        BluetoothClass.Device.Major.PHONE -> R.drawable.mobile_24px
+        BluetoothClass.Device.Major.AUDIO_VIDEO -> R.drawable.directions_car_24px
+        BluetoothClass.Device.Major.COMPUTER -> R.drawable.laptop_chromebook_24px
+        else -> R.drawable.bluetooth_24px
     }
-    return R.drawable.bluetooth_24px
 }
 
 @Composable
@@ -363,12 +352,9 @@ fun BluetoothModulePreview() {
     SyncedTheme {
         BluetoothEnabledCard(
             state = HomeUiState.BluetoothEnabled(
-                connection = ConnectionState.Connected(
-                    ConnectedBleDevice("Test", "02:4A:8F:1C:93:D4")
-                ), devices = emptyList()
-            ),
-            onConnectBleDevice = {},
-            onClick = {}
-        )
+            connection = ConnectionState.Connected(
+                ConnectedBleDevice("Test", "02:4A:8F:1C:93:D4")
+            ), devices = emptyList()
+        ), onConnectBleDevice = {}, onClick = {})
     }
 }
