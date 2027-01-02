@@ -1,0 +1,5 @@
+package ble
+
+func getBleInfo() {
+
+}
