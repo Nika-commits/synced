@@ -70,9 +70,12 @@ fun HomeScreen(
 
                 is HomeUiState.BluetoothEnabled -> {
                     item {
-                        BluetoothEnabledCard(state) {
+                        BluetoothEnabledCard(
+                            state = state,
+                            onConnectBleDevice = { viewModel.connect(it.device.address) },
+                        ) {
                             when (it) {
-                                is ConnectionState.Connected -> TODO()
+                                is ConnectionState.Connected -> viewModel.disconnect()
                                 ConnectionState.Idle -> permissionLauncher.launch(blePermissions)
                                 ConnectionState.Scanning -> viewModel.stopBleScan()
                             }

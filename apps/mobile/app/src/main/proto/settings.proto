@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+option java_package = "com.example.synced.core.database";
+option java_multiple_files = true;
+
+message Settings {
+    bool notify_on_disconnect = 1;
+    bool notify_on_reconnect = 2;
+}

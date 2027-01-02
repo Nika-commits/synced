@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+option java_package = "com.example.synced.core.database";
+option java_multiple_files = true;
+
+message PairedDevice {
+    string mac_address = 1;
+    string name = 2;
+    string association_id = 3;
+    bool auto_reconnect = 4;
+}

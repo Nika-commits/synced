@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.example.synced.R
 import com.example.synced.core.network.BLE_SCAN_PERIOD
 import com.example.synced.core.theme.SyncedTheme
+import com.example.synced.feature.home.ConnectedBleDevice
 import com.example.synced.feature.home.ConnectionState
 import com.example.synced.feature.home.HomeUiState
 
@@ -64,7 +65,8 @@ import com.example.synced.feature.home.HomeUiState
 fun BluetoothEnabledCard(
     state: HomeUiState.BluetoothEnabled,
     modifier: Modifier = Modifier,
-    onClick: (ConnectionState) -> Unit
+    onConnectBleDevice: (ScanResult) -> Unit,
+    onClick: (ConnectionState) -> Unit,
 ) {
     val title = when (state.connection) {
         is ConnectionState.Connected -> "Connected"
@@ -123,13 +125,18 @@ fun BluetoothEnabledCard(
             }
 
             when (state.connection) {
-                is ConnectionState.Connected -> TODO()
+                is ConnectionState.Connected -> {
+                    ConnectedDevice()
+                }
+
                 ConnectionState.Idle -> {
 
                 }
 
                 ConnectionState.Scanning -> {
-                    ScanningDeviceList(devices = state.devices) { }
+                    ScanningDeviceList(devices = state.devices) {
+                        onConnectBleDevice(it)
+                    }
                 }
             }
 
@@ -352,11 +359,15 @@ private fun ActionButton(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun BluetoothModulePreview() {
+//    val device = BluetoothDevice()
     SyncedTheme {
         BluetoothEnabledCard(
             state = HomeUiState.BluetoothEnabled(
-                connection = ConnectionState.Scanning, devices = emptyList()
+                connection = ConnectionState.Connected(
+                    ConnectedBleDevice("Test", "02:4A:8F:1C:93:D4")
+                ), devices = emptyList()
             ),
+            onConnectBleDevice = {},
             onClick = {}
         )
     }

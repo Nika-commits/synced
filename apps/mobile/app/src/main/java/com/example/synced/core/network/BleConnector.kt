@@ -19,6 +19,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.example.synced.R
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.Executor
 
 class BleConnector : Service() {
@@ -26,10 +28,15 @@ class BleConnector : Service() {
 
     companion object {
         const val EXTRA_DEVICE_ADDRESS = "extra_device_address"
+        private val _connectedDevice = MutableStateFlow<BluetoothDevice?>(null)
+        val connectedDevice = _connectedDevice.asStateFlow()
+
+        internal fun clearConnectedDevice() {
+            _connectedDevice.value = null
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
-
 
     @SuppressLint("MissingPermission")
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -74,8 +81,10 @@ class BleConnector : Service() {
     private val gattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
+                _connectedDevice.value = gatt.device
                 gatt.discoverServices()
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                _connectedDevice.value = null
                 gatt.close()
                 stopSelf()
             }
@@ -85,7 +94,9 @@ class BleConnector : Service() {
 
     @SuppressLint("MissingPermission")
     override fun onDestroy() {
+        _connectedDevice.value = null
         bluetoothGatt?.close()
+        bluetoothGatt = null
         super.onDestroy()
     }
 }
