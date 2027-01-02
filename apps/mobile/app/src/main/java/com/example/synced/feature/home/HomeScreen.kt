@@ -1,6 +1,8 @@
 package com.example.synced.feature.home
 
 import android.Manifest
+import android.bluetooth.BluetoothAdapter
+import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.synced.feature.home.components.BluetoothDisabledCard
 import com.example.synced.feature.home.components.BluetoothEnabledCard
-import com.example.synced.feature.home.components.BluetoothNotEnabledCard
 import com.example.synced.feature.home.components.HomeTopBar
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -29,6 +31,10 @@ fun HomeScreen(
         if (grants.values.all { it }) viewModel.startBleScan()
     }
 
+    val enableBluetoothLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { }
+
     val blePermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
     } else {
@@ -41,7 +47,9 @@ fun HomeScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection), topBar = {
             HomeTopBar(
-                scrollBehavior = scrollBehavior, onMoreClick = {})
+                scrollBehavior = scrollBehavior,
+                onMoreClick = {}
+            )
         }) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
@@ -51,7 +59,13 @@ fun HomeScreen(
                 HomeUiState.Loading -> {}
 
                 HomeUiState.BluetoothDisabled -> {
-                    item { BluetoothNotEnabledCard { } }
+                    item {
+                        BluetoothDisabledCard {
+                            enableBluetoothLauncher.launch(
+                                Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
+                            )
+                        }
+                    }
                 }
 
                 is HomeUiState.BluetoothEnabled -> {

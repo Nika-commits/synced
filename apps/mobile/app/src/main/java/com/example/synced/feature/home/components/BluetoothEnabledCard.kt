@@ -311,11 +311,13 @@ private fun ConnectedDevice() {
 @DrawableRes
 private fun getDeviceIcon(result: ScanResult): Int {
     val btnClass = result.device.bluetoothClass
-    when (btnClass?.majorDeviceClass) {
+    when (btnClass?.deviceClass) {
+
         BluetoothClass.Device.Major.PHONE -> return R.drawable.mobile_24px
-        BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO -> return R.drawable.directions_car_24px
-        BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE -> R.drawable.headphones_24px
-        BluetoothClass.Device.COMPUTER_LAPTOP -> return R.drawable.laptop_chromebook_24px
+        BluetoothClass.Device.Major.AUDIO_VIDEO -> return R.drawable.directions_car_24px
+        BluetoothClass.Device.Major.AUDIO_VIDEO -> R.drawable.headphones_24px
+        BluetoothClass.Device.Major.COMPUTER -> return R.drawable.laptop_chromebook_24px
+        BluetoothClass.Device.COMPUTER_DESKTOP -> return R.drawable.laptop_chromebook_24px
         else -> return R.drawable.bluetooth_24px
     }
     return R.drawable.bluetooth_24px

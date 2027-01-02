@@ -23,10 +23,12 @@ class HomeViewModel(
             if (!isOn) {
                 HomeUiState.BluetoothDisabled
             } else {
+
                 HomeUiState.BluetoothEnabled(
                     connection = if (scanning) ConnectionState.Scanning else ConnectionState.Idle,
                     devices = devices
                 )
+
             }
         }.stateIn(
             scope = viewModelScope,
