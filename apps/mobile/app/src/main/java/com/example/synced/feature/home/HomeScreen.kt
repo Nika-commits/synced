@@ -24,18 +24,12 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     Scaffold(
-        modifier = Modifier
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection), topBar = {
             HomeTopBar(
-                scrollBehavior = scrollBehavior,
-                onMoreClick = {}
-            )
-        }
-    ) { innerPadding ->
+                scrollBehavior = scrollBehavior, onMoreClick = {})
+        }) { innerPadding ->
         LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             contentPadding = innerPadding,
         ) {
             when (val state = uiState) {
@@ -46,7 +40,7 @@ fun HomeScreen(
                 }
 
                 is HomeUiState.BluetoothEnabled -> {
-                    item { BluetoothEnabledCard(state.connection) }
+                    item { BluetoothEnabledCard(state) }
                 }
             }
         }

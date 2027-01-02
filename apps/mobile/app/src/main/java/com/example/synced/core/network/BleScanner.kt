@@ -9,36 +9,20 @@ import android.os.Handler
 import android.os.Looper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
-const val SCAN_PERIOD: Long = 1000 * 10
+const val BLE_SCAN_PERIOD: Long = 1000 * 10
 
 class BleScanner(context: Context) {
-    private val _devices = MutableStateFlow<List<ScanResult>>(emptyList())
+    private val _devices = MutableStateFlow<Map<String, ScanResult>>(emptyMap())
     val devices = _devices.asStateFlow()
     private val _isScanning = MutableStateFlow(false)
     val isScanning = _isScanning.asStateFlow()
-    private val bluetoothAdapter = context
-        .getSystemService(BluetoothManager::class.java)
-        .adapter
+    private val bluetoothAdapter = context.getSystemService(BluetoothManager::class.java).adapter
     private val bluetoothLeScanner get() = bluetoothAdapter.bluetoothLeScanner
     private val handler = Handler(Looper.getMainLooper())
 
     private val stopRunnable = Runnable { stopScan() }
-
-//    @SuppressLint("MissingPermission")
-//    private fun scanLeDevices() {
-//        if (!_isScanning.value) {
-//            handler.postDelayed({
-//                _isScanning.value = false
-//                bluetoothLeScanner?.stopScan(leScanCallback)
-//            }, SCAN_PERIOD)
-//            _isScanning.value = true
-//            bluetoothLeScanner?.startScan(leScanCallback)
-//        } else {
-//            _isScanning.value = false
-//            bluetoothLeScanner?.stopScan(leScanCallback)
-//        }
-//    }
 
     @SuppressLint("MissingPermission")
     fun startScan() {
@@ -46,7 +30,7 @@ class BleScanner(context: Context) {
         if (_isScanning.value) return
 
         _isScanning.value = true
-        handler.postDelayed(stopRunnable, SCAN_PERIOD)
+        handler.postDelayed(stopRunnable, BLE_SCAN_PERIOD)
         scanner.startScan(leScanCallback)
     }
 
@@ -60,8 +44,7 @@ class BleScanner(context: Context) {
     private val leScanCallback: ScanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             super.onScanResult(callbackType, result)
-            _devices.value += _devices.value
-                .filterNot { it.device.address == result.device.address } + result
+            _devices.update { it + (result.device.address to result) }
         }
     }
 }

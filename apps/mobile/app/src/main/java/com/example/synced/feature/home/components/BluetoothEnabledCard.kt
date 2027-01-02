@@ -1,9 +1,20 @@
 package com.example.synced.feature.home.components
 
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothClass
+import android.bluetooth.le.ScanResult
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +25,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -23,12 +36,17 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,29 +55,31 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.synced.R
+import com.example.synced.core.network.BLE_SCAN_PERIOD
 import com.example.synced.core.theme.SyncedTheme
 import com.example.synced.feature.home.ConnectionState
+import com.example.synced.feature.home.HomeUiState
 
 @Composable
 fun BluetoothEnabledCard(
-    state: ConnectionState, modifier: Modifier = Modifier
+    state: HomeUiState.BluetoothEnabled,
+    modifier: Modifier = Modifier,
+    onClick: (ConnectionState) -> Unit
 ) {
-    val title = when (state) {
+    val title = when (state.connection) {
         is ConnectionState.Connected -> "Connected"
         ConnectionState.Idle -> "Connect to a Device"
         ConnectionState.Scanning -> "Scanning for Device"
     }
 
-    val subtitle = when (state) {
+    val subtitle = when (state.connection) {
         is ConnectionState.Connected -> "Synced services working"
         ConnectionState.Idle -> "No devices connected"
         ConnectionState.Scanning -> "Looking for nearby compatible device"
     }
 
     ElevatedCard(
-        elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = 12.dp, disabledElevation = 0.dp, pressedElevation = 24.dp
-        ),
+        elevation = CardDefaults.elevatedCardElevation(),
         shape = MaterialTheme.shapes.extraLargeIncreased,
         modifier = modifier
             .fillMaxWidth()
@@ -82,9 +102,10 @@ fun BluetoothEnabledCard(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 AnimatedContent(
-                    targetState = state, label = "Badge"
-                ) { target ->
-                    StatusBadge(target)
+                    targetState = state, label = "Badge", transitionSpec = {
+                        scaleIn() + fadeIn() togetherWith scaleOut() + fadeOut()
+                    }) { target ->
+                    StatusBadge(target.connection)
                 }
 
                 Column(
@@ -101,20 +122,50 @@ fun BluetoothEnabledCard(
                 }
             }
 
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
+            when (state.connection) {
+                is ConnectionState.Connected -> TODO()
+                ConnectionState.Idle -> {
 
+                }
+
+                ConnectionState.Scanning -> {
+                    ScanningDeviceList(devices = state.devices) { }
+                }
+            }
 
             HorizontalDivider(
                 color = MaterialTheme.colorScheme.outlineVariant
             )
 
             ActionButton(
-                state = state, onClick = {})
+                state = state.connection,
+                onClick = {
+                    onClick(state.connection)
+                }
+            )
 
         }
     }
+}
+
+@Composable
+fun ScanProgress() {
+    val progress = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(
+                durationMillis = BLE_SCAN_PERIOD.toInt(),
+                easing = LinearEasing
+            )
+        )
+    }
+
+    LinearWavyProgressIndicator(
+        progress = { progress.value },
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -169,12 +220,105 @@ private fun ShapedIcon(
             .background(container), contentAlignment = Alignment.Center
     ) {
         Icon(
-            modifier = Modifier.size(28.dp),
-            painter = painterResource(icon),
-            contentDescription = null,
-            tint = content
+            modifier = Modifier.size(28.dp), painter = painterResource(icon), contentDescription = null, tint = content
         )
     }
+}
+
+@Composable
+private fun ScanningDeviceList(
+    devices: List<ScanResult>, onDeviceClick: (ScanResult) -> Unit
+) {
+
+    ScanProgress()
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 320.dp),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
+    ) {
+        itemsIndexed(devices, key = { _, it -> it.device.address }) { index, device ->
+            DeviceRow(
+                modifier = Modifier.animateItem(),
+                index = index,
+                count = devices.size,
+                device = device,
+                onDeviceClick = { onDeviceClick(device) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@SuppressLint("MissingPermission")
+@Composable
+private fun DeviceRow(
+    modifier: Modifier = Modifier, index: Int, count: Int, device: ScanResult, onDeviceClick: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    SegmentedListItem(
+        modifier = modifier,
+        onClick = onDeviceClick,
+        overlineContent = { Text(text = device.device.name) },
+        colors = ListItemDefaults.colors(),
+        shapes = ListItemDefaults.segmentedShapes(
+            index = index, count = count
+        ),
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(MaterialShapes.Cookie6Sided.toShape())
+                    .background(colors.secondaryContainer), contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(getDeviceIcon(device)),
+                    contentDescription = null,
+                    tint = colors.onSecondaryContainer
+                )
+            }
+        },
+        trailingContent = {
+            Text(
+                text = when {
+                    device.rssi >= -60 -> "Strong"
+                    device.rssi >= -80 -> "Fair"
+                    else -> "Weak"
+                }, style = MaterialTheme.typography.labelMedium
+            )
+        },
+        supportingContent = {
+            Text(
+                text = device.device.address
+            )
+        },
+    ) {
+        Text(
+            text = device.scanRecord?.deviceName ?: device.device.name,
+            style = MaterialTheme.typography.titleMediumEmphasized
+        )
+    }
+}
+
+@Composable
+private fun ConnectedDevice() {
+
+}
+
+
+@SuppressLint("MissingPermission")
+@DrawableRes
+private fun getDeviceIcon(result: ScanResult): Int {
+    val btnClass = result.device.bluetoothClass
+    when (btnClass?.majorDeviceClass) {
+        BluetoothClass.Device.Major.PHONE -> return R.drawable.mobile_24px
+        BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO -> return R.drawable.directions_car_24px
+        BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE -> R.drawable.headphones_24px
+        BluetoothClass.Device.COMPUTER_LAPTOP -> return R.drawable.laptop_chromebook_24px
+        else -> return R.drawable.bluetooth_24px
+    }
+    return R.drawable.bluetooth_24px
 }
 
 @Composable
@@ -201,16 +345,17 @@ private fun ActionButton(
 }
 
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun BluetoothModulePreview() {
-
-    SyncedTheme{
-
-    BluetoothEnabledCard(
-        state = ConnectionState.Scanning,
-    )
+    SyncedTheme {
+        BluetoothEnabledCard(
+            state = HomeUiState.BluetoothEnabled(
+                connection = ConnectionState.Scanning, devices = emptyList()
+            ),
+            onClick = {}
+        )
     }
 }

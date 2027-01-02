@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
 //            receiver = WiFiDirectBroadCast
 //        }
 
+
         enableEdgeToEdge()
         setContent {
             SyncedTheme {
