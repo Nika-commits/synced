@@ -30,7 +30,6 @@ class BleConnector : Service() {
 
     private var bluetoothGatt: BluetoothGatt? = null
 
-
     @SuppressLint("MissingPermission")
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForegroundService()
